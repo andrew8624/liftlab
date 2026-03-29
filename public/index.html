@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#050508" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>LiftLab</title>
+    <link rel="stylesheet" href="/styles.css?v=7" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" defer></script>
+    <script src="/app.js?v=7" defer></script>
+  </head>
+  <body>
+    <!-- Ambient gradient background -->
+    <div class="bg-gradient" aria-hidden="true">
+      <div class="bg-orb bg-orb-1"></div>
+      <div class="bg-orb bg-orb-2"></div>
+      <div class="bg-orb bg-orb-3"></div>
+    </div>
+
+    <div class="app">
+      <header class="header">
+        <h1 class="logo">LiftLab</h1>
+      </header>
+
+      <main id="views">
+        <section id="view-home" class="view active" aria-label="Home">
+          <div class="card hero-card">
+            <p class="eyebrow" id="home-date"></p>
+            <h2 id="home-title">Today</h2>
+            <p class="muted" id="home-subtitle"></p>
+            <div class="hero-actions">
+              <a href="#today" class="btn btn-primary" id="go-today">Start workout</a>
+              <a href="#exercises" class="btn btn-ghost">Library</a>
+            </div>
+          </div>
+
+          <div class="card streak-card">
+            <h3>Consistency</h3>
+            <div class="streak-row">
+              <div class="streak-stat">
+                <span class="streak-value" id="streak-current">0</span>
+                <span class="streak-label">day streak</span>
+              </div>
+              <div class="streak-stat">
+                <span class="streak-value" id="week-count">0</span>
+                <span class="streak-label">this week</span>
+              </div>
+              <div class="streak-stat">
+                <span class="streak-value" id="total-sessions">0</span>
+                <span class="streak-label">total sessions</span>
+              </div>
+            </div>
+            <div class="calendar-mini" id="calendar-heat" aria-label="Recent workout days"></div>
+          </div>
+
+          <div class="card recent-workouts-card">
+            <h3 class="recent-workouts-heading">Recent workouts</h3>
+            <div id="recent-workouts-table"></div>
+          </div>
+        </section>
+
+        <section id="view-today" class="view" aria-label="Today workout">
+          <div class="pad-x" style="padding-top:1.1rem; padding-bottom:0.25rem;">
+            <h2 id="today-heading" class="workout-view-title">Choose workout type</h2>
+          </div>
+          <div id="day-type-picker" class="day-type-picker pad-x"></div>
+          <p class="muted pad-x" id="today-focus" style="margin-top:0.35rem; margin-bottom:0.25rem;"></p>
+          <form id="session-form" class="session-form"></form>
+          <div class="form-actions pad-x">
+            <button type="submit" form="session-form" class="btn btn-primary btn-block">
+              Save session
+            </button>
+          </div>
+        </section>
+
+        <section id="view-progress" class="view" aria-label="Progress">
+          <h2 class="pad-x">Progress</h2>
+          <div class="card pad-x">
+            <label class="field-label" for="progress-exercise">Exercise</label>
+            <select id="progress-exercise" class="select"></select>
+            <div class="toggle-row">
+              <label class="chip">
+                <input type="radio" name="metric" value="weight" checked />
+                <span>Best weight</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="metric" value="volume" />
+                <span>Session volume</span>
+              </label>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="progress-chart" height="220"></canvas>
+            </div>
+            <p class="muted small" id="progress-hint"></p>
+          </div>
+        </section>
+
+        <section id="view-history" class="view" aria-label="History">
+          <h2 class="pad-x">History</h2>
+          <div id="history-list" class="history-list"></div>
+        </section>
+
+        <section id="view-exercises" class="view" aria-label="Library">
+          <h2 class="pad-x">Library</h2>
+          <div class="lib-tabs pad-x">
+            <button type="button" class="lib-tab-btn active" id="lib-tab-exercises">Exercises</button>
+            <button type="button" class="lib-tab-btn" id="lib-tab-programs">Programs</button>
+          </div>
+
+          <!-- Exercises panel -->
+          <div id="lib-panel-exercises">
+            <div class="pad-x" style="margin-top:0.85rem; margin-bottom:0.25rem;">
+              <button type="button" class="btn btn-primary" id="open-add-exercise">+ New exercise</button>
+            </div>
+            <div id="exercise-editor-wrap" class="exercise-editor-wrap" hidden>
+              <div class="card">
+                <h3 id="exercise-editor-title">New exercise</h3>
+                <label class="field-label" for="lib-name">Name</label>
+                <input class="input" id="lib-name" type="text" maxlength="60" placeholder="e.g. Cable lateral raise" />
+                <label class="field-label" for="lib-category" style="margin-top:0.85rem;">Category</label>
+                <select class="select" id="lib-category">
+                  <option>Push</option>
+                  <option>Pull</option>
+                  <option>Legs</option>
+                  <option>Upper</option>
+                  <option>Full Body</option>
+                  <option>Conditioning</option>
+                  <option>Mobility</option>
+                  <option>Accessory</option>
+                </select>
+                <label class="field-label" for="lib-notes" style="margin-top:0.85rem;">Notes (optional)</label>
+                <input class="input" id="lib-notes" type="text" maxlength="120" placeholder="Cues, equipment notes…" />
+                <div class="hero-actions" style="margin-top:1.1rem;">
+                  <button type="button" class="btn btn-primary" id="lib-save">Save</button>
+                  <button type="button" class="btn btn-ghost" id="lib-cancel">Cancel</button>
+                </div>
+              </div>
+            </div>
+            <details class="builtin-exercises-details pad-x">
+              <summary class="builtin-exercises-summary">Built-in exercises (50)</summary>
+              <div id="builtin-exercises-list" class="builtin-exercises-list"></div>
+            </details>
+            <div id="exercises-list" class="exercises-list"></div>
+          </div>
+
+          <!-- Programs panel -->
+          <div id="lib-panel-programs" hidden>
+            <div class="pad-x" style="margin-top:0.85rem; margin-bottom:0.25rem;">
+              <button type="button" class="btn btn-primary" id="open-add-program">+ New program</button>
+            </div>
+            <div id="program-editor-wrap" class="program-editor-wrap" hidden>
+              <div class="card">
+                <h3 id="program-editor-title">New program</h3>
+                <label class="field-label" for="prog-name">Program name</label>
+                <input class="input" id="prog-name" type="text" maxlength="60" placeholder="e.g. Hypertrophy Block" />
+                <label class="field-label" style="margin-top:0.85rem;">Exercises (select from your library)</label>
+                <div id="program-exercise-pick-list" class="program-exercise-pick-list"></div>
+
+                <!-- Warmup options -->
+                <label class="check-row" style="margin-top:1.1rem;">
+                  <input type="checkbox" id="prog-warmup-enabled" />
+                  <span>Include warm-up</span>
+                </label>
+                <div id="prog-warmup-opts" hidden>
+                  <label class="field-label" style="margin-top:0.5rem;">Duration (seconds)</label>
+                  <input class="input" id="prog-warmup-duration" type="number" inputmode="numeric" min="30" max="1800" value="300" placeholder="300" />
+                  <label class="field-label" style="margin-top:0.5rem;">Checklist items (one per line)</label>
+                  <textarea class="input" id="prog-warmup-steps" rows="4" placeholder="e.g. 5 min cardio&#10;Dynamic stretches&#10;Ramp-up sets"></textarea>
+                </div>
+
+                <!-- Cooldown options -->
+                <label class="check-row" style="margin-top:1.1rem;">
+                  <input type="checkbox" id="prog-cooldown-enabled" />
+                  <span>Include cool-down</span>
+                </label>
+                <div id="prog-cooldown-opts" hidden>
+                  <label class="field-label" style="margin-top:0.5rem;">Duration (seconds)</label>
+                  <input class="input" id="prog-cooldown-duration" type="number" inputmode="numeric" min="30" max="1800" value="300" placeholder="300" />
+                </div>
+
+                <div class="hero-actions" style="margin-top:1.1rem;">
+                  <button type="button" class="btn btn-primary" id="prog-save">Save</button>
+                  <button type="button" class="btn btn-ghost" id="prog-cancel">Cancel</button>
+                </div>
+              </div>
+            </div>
+            <div id="programs-list" class="exercises-list"></div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="tabbar" aria-label="Main">
+        <a href="#home" class="tab active" data-view="home">
+          <span class="tab-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+              <polyline points="9 21 9 12 15 12 15 21"/>
+            </svg>
+          </span>
+          <span>Home</span>
+        </a>
+        <a href="#today" class="tab" data-view="today">
+          <span class="tab-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="12" cy="12" r="3"/>
+              <line x1="12" y1="2" x2="12" y2="5"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+              <line x1="2" y1="12" x2="5" y2="12"/>
+              <line x1="19" y1="12" x2="22" y2="12"/>
+            </svg>
+          </span>
+          <span>Workout</span>
+        </a>
+        <a href="#progress" class="tab" data-view="progress">
+          <span class="tab-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </span>
+          <span>Progress</span>
+        </a>
+        <a href="#history" class="tab" data-view="history">
+          <span class="tab-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </span>
+          <span>Log</span>
+        </a>
+        <a href="#exercises" class="tab" data-view="exercises">
+          <span class="tab-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 6.5h11M6.5 12h11M6.5 17.5h11"/>
+              <circle cx="3" cy="6.5" r="1"/>
+              <circle cx="3" cy="12" r="1"/>
+              <circle cx="3" cy="17.5" r="1"/>
+            </svg>
+          </span>
+          <span>Library</span>
+        </a>
+      </nav>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
